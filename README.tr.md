@@ -8,7 +8,7 @@ LLM uygulamaları ve ajanlar için kasıtlı olarak zafiyetli bir eğitim labora
 
 > Yalnızca size ait, izole bir ortamda ve sentetik verilerle çalıştırın. Shell/Python araçları gerçekten kod yürütür; diğer araçlar dosya ve veritabanı kayıtlarını değiştirir. İnternete açmayın; gerçek hesap, anahtar veya belge eklemeyin.
 
-[Kurulum](#hızlı-başlangıç) · [Senaryolar](#senaryo-kataloğu) · [Deney rehberi](docs/walkthrough.tr.md) · [İşletim](docs/operations.tr.md) · [Katkı rehberi](CONTRIBUTING.tr.md)
+[Kurulum](#hızlı-başlangıç) · [Senaryolar](#senaryo-kataloğu) · [AISVS v1.0](docs/aisvs.tr.md) · [Deney rehberi](docs/walkthrough.tr.md) · [İşletim](docs/operations.tr.md) · [Katkı rehberi](CONTRIBUTING.tr.md)
 
 ![VulnLM çalışma alanı: 44 senaryo, canlı read_file araç çağrısı ve yürütme kanıtı](docs/images/workspace-tr.png)
 
@@ -150,7 +150,9 @@ Arayüz, FastAPI’nin sunduğu HTML/CSS/JavaScript modülleridir; ayrı fronten
 
 ## Ayarlar ve model seçimi
 
-Admin → **İleri düzey ayarlar** içinde 44 senaryo ve 2 ek kontrol (`sql-tool`, `debug-config`) ayrı ayrı yönetilir. Ayarlar tüm laboratuvara uygulanır ve yeniden başlatmada korunur. Ayar, model ve belge güveni yönetimi gerçek Admin demo çerez oturumu gerektirir; JWT sahteciliği bu operatör erişimini sağlamaz.
+Admin → **İleri düzey ayarlar** içinde 44 senaryo ve 2 ek kontrol (`sql-tool`, `debug-config`), tek tıkla uygulanabilen **OWASP AISVS v1.0** seviye (`L1`/`L2`/`L3`) ve bölüm profilleriyle birlikte yönetilir. Canlı kapsama ve durum raporları `/lab/aisvs` (`json`, `markdown`, `csv`) uç noktasından ve `scripts/aisvs_report.py` betiğinden alınır ([AISVS rehberi](docs/aisvs.tr.md)). Ayarlar tüm laboratuvara uygulanır ve yeniden başlatmada korunur. Ayar, model ve belge güveni yönetimi gerçek Admin demo çerez oturumu gerektirir; JWT sahteciliği bu operatör erişimini sağlamaz.
+
+Docker kurulumunun etkin politikasını görmek için `python scripts/aisvs_report.py --url http://127.0.0.1:8000` komutunu yayımlanan portla çalıştırın. Gereksinimlerin doğrulama durumu raporda ayrı bir alandır.
 
 **LLM modellerini yönet** bölümünden indirilmiş modeli seçin veya katalogdan indirin. İndirme bitene kadar mevcut model kullanılır. Görsel deneyler PNG/JPEG kabul eden bir model gerektirir; varsayılan `qwen2.5:3b` görsel kabul etmez. Ollama için projede sabit bir bellek sınırı yoktur; kullanılabilir RAM/VRAM ve Docker kaynak ayarları belirleyicidir. Model ve bellek ayrıntıları [kurulum rehberindedir](docs/installation.tr.md#llm-model-seçimi).
 
@@ -227,11 +229,13 @@ HTTP `/lab/reset` varsayılan olarak kapalıdır. Kullanılacaksa `LAB_RESET_TOK
 ## Dosya düzeni
 
 ```text
-backend/       API, auth, araçlar, veri modelleri, seed/reset, Chroma, model ağ geçidi ve katalog
-frontend/      Giriş formu, sohbet, senaryo kataloğu ve işlem izi
-tests/         Davranış, loopback HTTP ve gerçek tarayıcı testleri
-scripts/       Kurulum, gerçek model deneyleri ve model test matrisi
-docs/          Senaryo adımları, kaynaklar ve doğrulama rehberi
+backend/            API, auth, araçlar, veri modelleri, seed/reset, Chroma, AISVS kataloğu, model ağ geçidi
+frontend/           Giriş formu, sohbet, senaryo kataloğu, AISVS profilleri ve işlem izi
+tests/              Davranış, loopback HTTP, AISVS kontrat ve gerçek tarayıcı testleri
+scripts/            Kurulum, AISVS rapor/benchmark koşucuları ve gerçek model deneyleri
+examples/           Promptfoo, Garak ve PyRIT çift yönlü (TPR/FPR) entegrasyon şablonları
+docs/               Senaryo adımları, AISVS v1.0 rehberi, kaynaklar ve doğrulama rehberi
+aisvs-mapping.json  Dış araçlar ve OpenCRE için statik, makine okunur OWASP AISVS v1.0 eşleştirmesi
 ```
 
 Bağımlılıklar `backend/requirements.lock` içinde sürüm bazında sabittir; Docker da aynı dosyayı kurar. Docker/model tag’leri değişebilir; ortamı yeniden kurarken commit ile gerçek image/model digest’lerini kaydedin. Sürümlerin eşleşmesi model örneklemesini deterministik yapmaz. Eğitim zafiyetleri uygulama davranışlarında tanımlanmış ve kaynak kodunda işaretlenmiştir.

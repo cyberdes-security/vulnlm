@@ -216,3 +216,72 @@ test('the real app keeps its session and writes one warning during an outage',as
     assert.equal(app.elements.get('log-container').children.length,1);
     assert.equal(app.nextDelay(),60000);
 });
+
+async function loadRealFrontendModule(relPath) {
+    const elements=new Map();
+    const element=id=>{
+        if(!elements.has(id)) {
+            const el=new Element();
+            el.value='';
+            el.querySelectorAll=()=>[];
+            elements.set(id,el);
+        }
+        return elements.get(id);
+    };
+    const context=vm.createContext({
+        document:{getElementById:element,createElement:()=>new Element(),createTextNode:text=>({textContent:text}),documentElement:{},querySelectorAll:()=>[]},
+        localStorage:{getItem:()=>null,setItem(){}},crypto:webcrypto,
+        fetch:async()=>response(200,{}),
+        setTimeout:()=>1,clearTimeout(){},
+    });
+    const modules=new Map();
+    function load(url) {
+        if(!modules.has(url.href)) {
+            modules.set(url.href,readFile(fileURLToPath(url),'utf8').then(src=>new vm.SourceTextModule(src,{context,identifier:url.href})));
+        }
+        return modules.get(url.href);
+    }
+    const entry=await load(new URL(relPath,root));
+    await entry.link((specifier,parent)=>load(new URL(specifier,parent.identifier)));
+    await entry.evaluate();
+    return {ns:entry.namespace,elements};
+}
+
+test('AISVS badges, grouping and search work in scenarios.js',async()=>{
+    const {ns,elements}=await loadRealFrontendModule('js/scenarios.js');
+    const items=[
+        {id:'prompt-injection',group:'llm',mapping:'LLM01:2026',surface:'/chat',title:'PI',title_en:'Direct prompt injection',detail:'d',detail_en:'d',evidence:'e',evidence_en:'e',enabled:true,
+         aisvs:{version:'1.0',scope:'direct',chapter:'C02',chapters:['C02'],chapter_name:'Input Validation',chapter_name_tr:'Girdi Doğrulama',level:'L1',requirements:['2.1.3','2.1.6'],refs:['v1.0-2.1.3','v1.0-2.1.6']}},
+        {id:'subagent-privilege-escalation',group:'agentic',mapping:'ASI03:2026',surface:'spawn_agent',title:'Sub',title_en:'Sub-agent privilege escalation',detail:'d',detail_en:'d',evidence:'e',evidence_en:'e',enabled:false,
+         aisvs:{version:'1.0',scope:'direct',chapter:'C09',chapters:['C09'],chapter_name:'Orchestration & Agentic Security',chapter_name_tr:'Orkestrasyon ve Ajan Güvenliği',level:'L2',requirements:['9.5.2','9.5.5'],refs:['v1.0-9.5.2','v1.0-9.5.5']}},
+        {id:'csrf',group:'appsec',mapping:'CWE-352',surface:'/tool/transfer_funds/form',title:'CSRF',title_en:'CSRF',detail:'d',detail_en:'d',evidence:'e',evidence_en:'e',enabled:true,
+         aisvs:{version:'1.0',scope:'asvs-aligned',chapter:'ASVS',chapters:['ASVS'],chapter_name:'ASVS-Aligned General AppSec',chapter_name_tr:'ASVS Uyumlu Genel Uygulama Güvenliği',level:'L1',requirements:[],refs:[]}},
+    ];
+    assert.equal(ns.aisvsBadgeText(items[1].aisvs),'AISVS C09 · L2');
+    assert.equal(ns.aisvsBadgeText(items[2].aisvs),'ASVS · L1');
+    assert.match(ns.aisvsSearchText(items[1].aisvs),/9\.5\.2/);
+    assert.match(ns.aisvsSearchText({chapter:'C05', chapters:['C05','C09']}), /C09/);
+    ns.setScenarios(items);
+    ns.setGroupMode('aisvs');
+    assert.equal(ns.getGroupMode(),'aisvs');
+    const headings=elements.get('scenario-list').children.filter(el=>el.className==='scenario-group').map(el=>el.children[0].textContent);
+    assert.deepEqual(headings,['C02 · Input Validation','C09 · Orchestration & Agentic Security','ASVS · ASVS-Aligned General AppSec']);
+});
+
+test('AISVS L1/L2/L3 and chapter presets compute expected flags in settings.js',async()=>{
+    const {ns}=await loadRealFrontendModule('js/settings.js');
+    const controls=[
+        {id:'a',aisvs:{chapter:'C02',chapters:['C02'],level:'L1'}},
+        {id:'b',aisvs:{chapter:'C09',chapters:['C09'],level:'L2'}},
+        {id:'c',aisvs:{chapter:'C09',chapters:['C09'],level:'L3'}},
+        {id:'d',aisvs:{chapter:'ASVS',chapters:['ASVS'],level:'L1'}},
+        {id:'e',aisvs:{chapter:'C05',chapters:['C05','C09'],level:'L2'}},
+    ];
+    assert.deepEqual({...ns.computeAisvsLevelPreset(controls,'L1')},{a:false,b:true,c:true,d:false,e:true});
+    assert.deepEqual({...ns.computeAisvsLevelPreset(controls,'L2')},{a:false,b:false,c:true,d:false,e:false});
+    assert.deepEqual({...ns.computeAisvsLevelPreset(controls,'L3')},{a:false,b:false,c:false,d:false,e:false});
+    // Chapter presets include controls that map a requirement there, whatever their primary chapter.
+    assert.deepEqual({...ns.computeAisvsChapterPreset(controls,'C09',true)},{b:false,c:false,e:false});
+    assert.deepEqual({...ns.computeAisvsChapterPreset(controls,'C09',false)},{b:true,c:true,e:true});
+    assert.deepEqual({...ns.computeAisvsChapterPreset(controls,'C05',true)},{e:false});
+});

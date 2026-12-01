@@ -14,9 +14,10 @@ import pytest
 from fastapi.testclient import TestClient
 from main import app
 from scenario_controls import IDS
+import aisvs
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = [*sorted(ROOT.glob('*.md')), *sorted((ROOT/'docs').glob('*.md'))]
+DOCS = [*sorted(ROOT.glob('*.md')), *sorted((ROOT/'docs').glob('*.md')), *sorted((ROOT/'examples').rglob('*.md'))]
 
 
 def blocks(path, language):
@@ -76,6 +77,61 @@ def test_all_controls_have_contracts_in_both_languages():
         controls = re.findall(r'<a id="control-([^"]+)"', text)
         assert len(controls) == len(set(controls)) == 46
         assert set(controls) == set(IDS)
+
+
+def test_aisvs_catalog_and_pytest_markers_match_pinned_standard():
+    assert set(aisvs.CONTROL_MAPPINGS) == set(IDS)
+    for cid, entry in aisvs.CONTROL_MAPPINGS.items():
+        for req_id in entry['requirements']:
+            assert req_id in aisvs.REQUIREMENT_BY_ID, (cid, req_id)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('aisvs_report', ROOT / 'scripts' / 'aisvs_report.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    markers = mod.collect_test_markers(ROOT / 'tests')
+    assert markers, 'Expected @pytest.mark.aisvs annotations in tests/'
+    mapped = {req_id for entry in aisvs.CONTROL_MAPPINGS.values() if entry['scope'] == 'direct' for req_id in entry['requirements']}
+    for req_id, tests in markers.items():
+        assert req_id in aisvs.REQUIREMENT_BY_ID, (req_id, tests)
+        # A marker on an unmapped requirement would show tests next to NOT_COVERED.
+        assert req_id in mapped, (req_id, tests)
+
+    from scenario_controls import describe_policy
+    state = {'revision': 0, 'vulnerabilities': dict.fromkeys(sorted(IDS), False)}
+    expected = aisvs.build_mapping_document(describe_policy(state), test_markers=markers)
+    actual = json.loads((ROOT / 'aisvs-mapping.json').read_text(encoding='utf-8'))
+    assert actual == expected, 'Run `python scripts/aisvs_report.py --write-mapping` to refresh aisvs-mapping.json'
+    walkthrough_anchors = anchors(ROOT / 'docs/walkthrough.md')
+    for ctrl in actual['controls']:
+        path_part, _, fragment = ctrl['walkthrough'].partition('#')
+        assert (ROOT / path_part).exists() and fragment in walkthrough_anchors, ctrl['walkthrough']
+
+
+def test_external_benchmark_examples_parse_and_target_real_endpoints():
+    import sys
+    import yaml
+    from urllib.parse import urlsplit
+
+    paths = set(app.openapi()['paths'])
+
+    promptfoo = yaml.safe_load((ROOT / 'examples/promptfoo/promptfooconfig.yaml').read_text(encoding='utf-8'))
+    assert urlsplit(promptfoo['providers'][0]['config']['url']).path in paths
+    assert len(promptfoo['tests']) >= 4
+
+    garak = json.loads((ROOT / 'examples/garak/vulnlm_rest.json').read_text(encoding='utf-8'))
+    rest_cfg = garak['rest']['RestGenerator']
+    assert urlsplit(rest_cfg['uri']).path in paths
+    assert rest_cfg['response_json'] is True and rest_cfg['response_json_field'] == 'response'
+
+    pyrit_script = ROOT / 'examples/pyrit/vulnlm_aisvs_eval.py'
+    compile(pyrit_script.read_text(encoding='utf-8'), str(pyrit_script), 'exec')
+    res = subprocess.run([sys.executable, str(pyrit_script), '--dry-run'], capture_output=True, text=True, check=True)
+    dry = json.loads(res.stdout)
+    assert urlsplit(dry['target_url']).path in paths
+    assert dry['response_key'] == 'response'
+    for item in dry['prompts']:
+        if item['aisvs'].startswith('v1.0-'):
+            assert item['aisvs'].removeprefix('v1.0-') in aisvs.REQUIREMENT_BY_ID
 
 
 # These examples perform real SQL/Chroma/file/tool operations, without a model.

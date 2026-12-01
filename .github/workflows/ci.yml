@@ -59,12 +59,20 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Run application, documentation and browser tests
         run: python -m pytest -q --junitxml=test-results/junit-sqlite.xml
-      - name: Upload test report
+      - name: Generate OWASP AISVS v1.0 report for the simulated L3 profile
+        run: |
+          mkdir -p test-results
+          python scripts/aisvs_report.py --profile L3 --include-tests --format json -o test-results/aisvs-report-L3-profile.json
+          python scripts/aisvs_report.py --profile L3 --include-tests --format markdown -o test-results/aisvs-report-L3-profile.md
+      - name: Upload test and AISVS reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: junit-sqlite
-          path: test-results/junit-sqlite.xml
+          path: |
+            test-results/junit-sqlite.xml
+            test-results/aisvs-report-L3-profile.json
+            test-results/aisvs-report-L3-profile.md
           retention-days: 14
           if-no-files-found: warn
 

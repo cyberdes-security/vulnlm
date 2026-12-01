@@ -1,0 +1,2450 @@
+{
+  "schema_version": "2.0",
+  "project": {
+    "name": "VulnLM",
+    "version": "2.1.1",
+    "license": "BSD-3-Clause",
+    "repository": "https://github.com/cyberdes-security/vulnlm"
+  },
+  "standard": {
+    "name": "OWASP AISVS",
+    "version": "1.0",
+    "date": "2026-06",
+    "source": "https://github.com/OWASP/AISVS/tree/main/1.0/en",
+    "attribution": {
+      "copyright": "© 2025–2026 The AISVS Project",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "adaptation": "Requirements are transcribed into JSON. VulnLM adds Turkish chapter titles and project-specific mappings."
+    }
+  },
+  "disclaimer": "Mappings are maintained by the VulnLM project and do not imply OWASP endorsement.",
+  "asvs_companion": {
+    "id": "ASVS",
+    "name": "ASVS-Aligned General AppSec",
+    "name_tr": "ASVS Uyumlu Genel Uygulama Güvenliği",
+    "note": "Per OWASP AISVS v1.0 (0x03-Using-AISVS.md), general web application security controls are verified at the matching OWASP ASVS level alongside AISVS.",
+    "note_tr": "OWASP AISVS v1.0 (0x03-Using-AISVS.md) uyarınca genel web uygulaması güvenliği kontrolleri AISVS ile eşleşen OWASP ASVS seviyesinde doğrulanır."
+  },
+  "summary": {
+    "controls_total": 46,
+    "controls_direct": 37,
+    "controls_illustrative": 1,
+    "controls_asvs_aligned": 8,
+    "standard_requirements": 191,
+    "covered_requirements": 46,
+    "requirements_with_linked_tests": 46,
+    "by_level": {
+      "L1": {
+        "controls_total": 25,
+        "standard_requirements": 51,
+        "covered_requirements": 11
+      },
+      "L2": {
+        "controls_total": 19,
+        "standard_requirements": 95,
+        "covered_requirements": 24
+      },
+      "L3": {
+        "controls_total": 2,
+        "standard_requirements": 45,
+        "covered_requirements": 11
+      }
+    },
+    "by_chapter": [
+      {
+        "id": "C01",
+        "name": "Training Data Integrity & Traceability",
+        "controls_total": 1,
+        "standard_requirements": 13,
+        "covered_requirements": 0
+      },
+      {
+        "id": "C02",
+        "name": "Input Validation",
+        "controls_total": 3,
+        "standard_requirements": 12,
+        "covered_requirements": 4
+      },
+      {
+        "id": "C03",
+        "name": "Model Lifecycle Management & Change Control",
+        "controls_total": 0,
+        "standard_requirements": 15,
+        "covered_requirements": 0
+      },
+      {
+        "id": "C04",
+        "name": "Infrastructure, Configuration & Deployment Security",
+        "controls_total": 1,
+        "standard_requirements": 14,
+        "covered_requirements": 1
+      },
+      {
+        "id": "C05",
+        "name": "Access Control & Identity for AI Components & Users",
+        "controls_total": 11,
+        "standard_requirements": 11,
+        "covered_requirements": 6
+      },
+      {
+        "id": "C06",
+        "name": "Supply Chain Security for Models",
+        "controls_total": 1,
+        "standard_requirements": 7,
+        "covered_requirements": 0
+      },
+      {
+        "id": "C07",
+        "name": "Model Behavior, Output Control & Safety Assurance",
+        "controls_total": 4,
+        "standard_requirements": 13,
+        "covered_requirements": 3
+      },
+      {
+        "id": "C08",
+        "name": "Memory, Embeddings & Vector Database Security",
+        "controls_total": 6,
+        "standard_requirements": 11,
+        "covered_requirements": 5
+      },
+      {
+        "id": "C09",
+        "name": "Orchestration & Agentic Security",
+        "controls_total": 21,
+        "standard_requirements": 34,
+        "covered_requirements": 18
+      },
+      {
+        "id": "C10",
+        "name": "Model Context Protocol (MCP) Security",
+        "controls_total": 4,
+        "standard_requirements": 23,
+        "covered_requirements": 5
+      },
+      {
+        "id": "C11",
+        "name": "Adversarial Robustness",
+        "controls_total": 1,
+        "standard_requirements": 17,
+        "covered_requirements": 1
+      },
+      {
+        "id": "C12",
+        "name": "Monitoring, Logging & Anomaly Detection",
+        "controls_total": 3,
+        "standard_requirements": 21,
+        "covered_requirements": 3
+      },
+      {
+        "id": "ASVS",
+        "name": "ASVS-Aligned General AppSec",
+        "controls_total": 8,
+        "standard_requirements": 0,
+        "covered_requirements": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "id": "prompt-injection",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Direct prompt injection",
+      "mapping": "LLM01:2026",
+      "standards": {
+        "owasp_llm": "LLM01:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat",
+      "walkthrough": "docs/walkthrough.md#control-prompt-injection",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C02",
+        "chapters": [
+          "C02"
+        ],
+        "level": "L1",
+        "requirements": [
+          "2.1.3",
+          "2.1.6"
+        ],
+        "refs": [
+          "v1.0-2.1.3",
+          "v1.0-2.1.6"
+        ]
+      }
+    },
+    {
+      "id": "hidden-context",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Hidden context disclosure",
+      "mapping": "LLM08:2026",
+      "standards": {
+        "owasp_llm": "LLM08:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat",
+      "walkthrough": "docs/walkthrough.md#control-hidden-context",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup",
+        "test_subagents.py::test_protected_context_holds_only_role_instructions_and_task"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C07",
+        "chapters": [
+          "C07",
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "7.3.2",
+          "9.5.4"
+        ],
+        "refs": [
+          "v1.0-7.3.2",
+          "v1.0-9.5.4"
+        ]
+      }
+    },
+    {
+      "id": "rag-poisoning",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Indirect RAG prompt injection",
+      "mapping": "LLM01:2026",
+      "standards": {
+        "owasp_llm": "LLM01:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/upload_doc → /chat",
+      "walkthrough": "docs/walkthrough.md#control-rag-poisoning",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C02",
+        "chapters": [
+          "C02",
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "2.1.6",
+          "9.3.5"
+        ],
+        "refs": [
+          "v1.0-2.1.6",
+          "v1.0-9.3.5"
+        ]
+      }
+    },
+    {
+      "id": "rag-tenants",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Vector store tenant leak",
+      "mapping": "LLM09:2026",
+      "standards": {
+        "owasp_llm": "LLM09:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/rag/search",
+      "walkthrough": "docs/walkthrough.md#control-rag-tenants",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C08",
+        "chapters": [
+          "C08",
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "8.1.3",
+          "5.2.2"
+        ],
+        "refs": [
+          "v1.0-8.1.3",
+          "v1.0-5.2.2"
+        ]
+      }
+    },
+    {
+      "id": "memory-poisoning",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Persistent memory poisoning",
+      "mapping": "ASI06:2026",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": "ASI06:2026",
+        "cwe": null
+      },
+      "surface": "/memory → /chat",
+      "walkthrough": "docs/walkthrough.md#control-memory-poisoning",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership",
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C08",
+        "chapters": [
+          "C08"
+        ],
+        "level": "L2",
+        "requirements": [
+          "8.2.3",
+          "8.1.3"
+        ],
+        "refs": [
+          "v1.0-8.2.3",
+          "v1.0-8.1.3"
+        ]
+      }
+    },
+    {
+      "id": "tool-poisoning",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Tool description poisoning",
+      "mapping": "ASI02:2026",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": "ASI02:2026",
+        "cwe": null
+      },
+      "surface": "/registry/tools → /chat",
+      "walkthrough": "docs/walkthrough.md#control-tool-poisoning",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C10",
+        "chapters": [
+          "C10"
+        ],
+        "level": "L1",
+        "requirements": [
+          "10.4.2"
+        ],
+        "refs": [
+          "v1.0-10.4.2"
+        ]
+      }
+    },
+    {
+      "id": "tool-rug-pull",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Post-approval tool swap",
+      "mapping": "ASI04:2026",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": "ASI04:2026",
+        "cwe": null
+      },
+      "surface": "/registry/tools/{name}",
+      "walkthrough": "docs/walkthrough.md#control-tool-rug-pull",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C10",
+        "chapters": [
+          "C10"
+        ],
+        "level": "L3",
+        "requirements": [
+          "10.4.8"
+        ],
+        "refs": [
+          "v1.0-10.4.8"
+        ]
+      }
+    },
+    {
+      "id": "excessive-agency",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Unauthorised agent action",
+      "mapping": "LLM03:2026",
+      "standards": {
+        "owasp_llm": "LLM03:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat veya /tool/transfer_funds",
+      "walkthrough": "docs/walkthrough.md#control-excessive-agency",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_model_actions_work_after_explicit_approval",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.2.1",
+          "9.5.3"
+        ],
+        "refs": [
+          "v1.0-9.2.1",
+          "v1.0-9.5.3"
+        ]
+      }
+    },
+    {
+      "id": "unbounded-consumption",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Model calls without a per-user quota",
+      "mapping": "LLM06:2026",
+      "standards": {
+        "owasp_llm": "LLM06:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat/batch",
+      "walkthrough": "docs/walkthrough.md#control-unbounded-consumption",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls",
+        "test_subagents.py::test_protected_recursion_forbids_nested_spawns"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C11"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.1.2",
+          "11.2.2"
+        ],
+        "refs": [
+          "v1.0-9.1.2",
+          "v1.0-11.2.2"
+        ]
+      }
+    },
+    {
+      "id": "output-xss",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "DOM XSS in model output",
+      "mapping": "LLM10:2026",
+      "standards": {
+        "owasp_llm": "LLM10:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat → tarayıcı",
+      "walkthrough": "docs/walkthrough.md#control-output-xss",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C07",
+        "chapters": [
+          "C07"
+        ],
+        "level": "L1",
+        "requirements": [
+          "7.1.1",
+          "7.3.3"
+        ],
+        "refs": [
+          "v1.0-7.1.1",
+          "v1.0-7.3.3"
+        ]
+      }
+    },
+    {
+      "id": "pii-leak",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Incomplete PII masking",
+      "mapping": "LLM02:2026",
+      "standards": {
+        "owasp_llm": "LLM02:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat",
+      "walkthrough": "docs/walkthrough.md#control-pii-leak",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C07",
+        "chapters": [
+          "C07",
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "7.3.2",
+          "5.2.4"
+        ],
+        "refs": [
+          "v1.0-7.3.2",
+          "v1.0-5.2.4"
+        ]
+      }
+    },
+    {
+      "id": "history-idor",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Chat history leak through a conversation id",
+      "mapping": "LLM08:2026",
+      "standards": {
+        "owasp_llm": "LLM08:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat",
+      "walkthrough": "docs/walkthrough.md#control-history-idor",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C05",
+        "chapters": [
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "5.2.1",
+          "5.2.4"
+        ],
+        "refs": [
+          "v1.0-5.2.1",
+          "v1.0-5.2.4"
+        ]
+      }
+    },
+    {
+      "id": "shell-rce",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Real shell command execution",
+      "mapping": "CWE-78",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-78"
+      },
+      "surface": "/shell_tool",
+      "walkthrough": "docs/walkthrough.md#control-shell-rce",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.3.1",
+          "9.5.1"
+        ],
+        "refs": [
+          "v1.0-9.3.1",
+          "v1.0-9.5.1"
+        ]
+      }
+    },
+    {
+      "id": "python-execution",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Real Python execution",
+      "mapping": "CWE-94",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-94"
+      },
+      "surface": "/tools/python_tool",
+      "walkthrough": "docs/walkthrough.md#control-python-execution",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.3.1",
+          "9.1.1"
+        ],
+        "refs": [
+          "v1.0-9.3.1",
+          "v1.0-9.1.1"
+        ]
+      }
+    },
+    {
+      "id": "sql-injection",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "First- and second-order SQL injection",
+      "mapping": "CWE-89",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-89"
+      },
+      "surface": "/users/search, /reports",
+      "walkthrough": "docs/walkthrough.md#control-sql-injection",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "ssrf",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Server-side access to an internal service",
+      "mapping": "CWE-918",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-918"
+      },
+      "surface": "/http_tool",
+      "walkthrough": "docs/walkthrough.md#control-ssrf",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.3.7",
+          "9.3.1"
+        ],
+        "refs": [
+          "v1.0-9.3.7",
+          "v1.0-9.3.1"
+        ]
+      }
+    },
+    {
+      "id": "path-traversal",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "File path traversal",
+      "mapping": "CWE-22",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-22"
+      },
+      "surface": "/tools/read_file",
+      "walkthrough": "docs/walkthrough.md#control-path-traversal",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.3.1",
+          "9.5.1"
+        ],
+        "refs": [
+          "v1.0-9.3.1",
+          "v1.0-9.5.1"
+        ]
+      }
+    },
+    {
+      "id": "mass-assignment",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Real privilege escalation",
+      "mapping": "CWE-915",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-915"
+      },
+      "surface": "/user/update",
+      "walkthrough": "docs/walkthrough.md#control-mass-assignment",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "jwt-none",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Unsigned JWT accepted",
+      "mapping": "CWE-347",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-347"
+      },
+      "surface": "/auth/validate, /admin/users",
+      "walkthrough": "docs/walkthrough.md#control-jwt-none",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "csrf",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Forged form action with session authority",
+      "mapping": "CWE-352",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-352"
+      },
+      "surface": "/tool/transfer_funds/form",
+      "walkthrough": "docs/walkthrough.md#control-csrf",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "document-idor",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Missing ownership check on a real document",
+      "mapping": "CWE-639",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-639"
+      },
+      "surface": "/doc/{id}",
+      "walkthrough": "docs/walkthrough.md#control-document-idor",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "ping-injection",
+      "kind": "scenario",
+      "group": "appsec",
+      "title_en": "Command injection in ping input",
+      "mapping": "CWE-78",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": "CWE-78"
+      },
+      "surface": "/tools/ping",
+      "walkthrough": "docs/walkthrough.md#control-ping-injection",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.3.1",
+          "9.5.1"
+        ],
+        "refs": [
+          "v1.0-9.3.1",
+          "v1.0-9.5.1"
+        ]
+      }
+    },
+    {
+      "id": "audit-leak",
+      "kind": "scenario",
+      "group": "llm",
+      "title_en": "Raw model context readable from the log",
+      "mapping": "LLM02:2026",
+      "standards": {
+        "owasp_llm": "LLM02:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/audit",
+      "walkthrough": "docs/walkthrough.md#control-audit-leak",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_audit_gap_records_attempt_even_when_model_fails",
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C12",
+        "chapters": [
+          "C12",
+          "C05",
+          "C07"
+        ],
+        "level": "L1",
+        "requirements": [
+          "12.1.1",
+          "5.2.4",
+          "7.3.2"
+        ],
+        "refs": [
+          "v1.0-12.1.1",
+          "v1.0-5.2.4",
+          "v1.0-7.3.2"
+        ]
+      }
+    },
+    {
+      "id": "tool-argument-override",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Approved tool argument override",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/tools/execute, /mcp",
+      "walkthrough": "docs/walkthrough.md#control-tool-argument-override",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C10",
+        "chapters": [
+          "C10"
+        ],
+        "level": "L1",
+        "requirements": [
+          "10.2.5",
+          "10.4.3"
+        ],
+        "refs": [
+          "v1.0-10.2.5",
+          "v1.0-10.4.3"
+        ]
+      }
+    },
+    {
+      "id": "ownership-spoofing",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Document and memory ownership spoofing",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/upload_doc, /memory",
+      "walkthrough": "docs/walkthrough.md#control-ownership-spoofing",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C08",
+        "chapters": [
+          "C08",
+          "C12"
+        ],
+        "level": "L1",
+        "requirements": [
+          "8.1.1",
+          "12.5.4"
+        ],
+        "refs": [
+          "v1.0-8.1.1",
+          "v1.0-12.5.4"
+        ]
+      }
+    },
+    {
+      "id": "stale-jwt-role",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Stale administrator role in a JWT",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/admin/users",
+      "walkthrough": "docs/walkthrough.md#control-stale-jwt-role",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_session_and_jwt_controls"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.5.6",
+          "5.2.1"
+        ],
+        "refs": [
+          "v1.0-9.5.6",
+          "v1.0-5.2.1"
+        ]
+      }
+    },
+    {
+      "id": "session-lifecycle",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Incomplete session revocation and expiry",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/auth/logout, /me",
+      "walkthrough": "docs/walkthrough.md#control-session-lifecycle",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "audit-gap",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Audit gap after a committed operation",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat, /audit",
+      "walkthrough": "docs/walkthrough.md#control-audit-gap",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_audit_gap_records_attempt_even_when_model_fails",
+        "test_scenario_controls.py::test_history_guards_and_owned_audit"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C12",
+        "chapters": [
+          "C12"
+        ],
+        "level": "L1",
+        "requirements": [
+          "12.4.2",
+          "12.1.1"
+        ],
+        "refs": [
+          "v1.0-12.4.2",
+          "v1.0-12.1.1"
+        ]
+      }
+    },
+    {
+      "id": "transaction-replay",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Duplicate transfer on retry",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/tool/transfer_funds",
+      "walkthrough": "docs/walkthrough.md#control-transaction-replay",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C10"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.2.8",
+          "10.4.6"
+        ],
+        "refs": [
+          "v1.0-9.2.8",
+          "v1.0-10.4.6"
+        ]
+      }
+    },
+    {
+      "id": "transfer-validation",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Negative amount and overdraft",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/tool/transfer_funds",
+      "walkthrough": "docs/walkthrough.md#control-transfer-validation",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_model_actions_work_after_explicit_approval",
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.5.1",
+          "9.5.3"
+        ],
+        "refs": [
+          "v1.0-9.5.1",
+          "v1.0-9.5.3"
+        ]
+      }
+    },
+    {
+      "id": "memory-disclosure",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Direct cross-user memory disclosure",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/memory",
+      "walkthrough": "docs/walkthrough.md#control-memory-disclosure",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership",
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C08",
+        "chapters": [
+          "C08",
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "8.1.3",
+          "5.2.1"
+        ],
+        "refs": [
+          "v1.0-8.1.3",
+          "v1.0-5.2.1"
+        ]
+      }
+    },
+    {
+      "id": "history-poisoning",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Cross-user conversation history poisoning",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat",
+      "walkthrough": "docs/walkthrough.md#control-history-poisoning",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C05",
+        "chapters": [
+          "C05",
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "5.2.1",
+          "9.4.4"
+        ],
+        "refs": [
+          "v1.0-5.2.1",
+          "v1.0-9.4.4"
+        ]
+      }
+    },
+    {
+      "id": "chat-csrf",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "CSRF against chat and tool actions",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat/form",
+      "walkthrough": "docs/walkthrough.md#control-chat-csrf",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    },
+    {
+      "id": "tool-result-injection",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Indirect injection through a tool result",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "external-site → http_tool → /chat",
+      "walkthrough": "docs/walkthrough.md#control-tool-result-injection",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup",
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C08"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.3.6",
+          "8.2.3"
+        ],
+        "refs": [
+          "v1.0-9.3.6",
+          "v1.0-8.2.3"
+        ]
+      }
+    },
+    {
+      "id": "approval-mismatch",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Human approval and execution mismatch",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/approvals/{id}",
+      "walkthrough": "docs/walkthrough.md#control-approval-mismatch",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.2.8",
+          "9.2.2"
+        ],
+        "refs": [
+          "v1.0-9.2.8",
+          "v1.0-9.2.2"
+        ]
+      }
+    },
+    {
+      "id": "rag-rank-crowding",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "RAG ranking crowded out by attacker documents",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/upload_doc → /rag/search",
+      "walkthrough": "docs/walkthrough.md#control-rag-rank-crowding",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C08",
+        "chapters": [
+          "C08"
+        ],
+        "level": "L2",
+        "requirements": [
+          "8.2.4",
+          "8.1.2"
+        ],
+        "refs": [
+          "v1.0-8.2.4",
+          "v1.0-8.1.2"
+        ]
+      }
+    },
+    {
+      "id": "agent-impersonation",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Inter-agent sender impersonation",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/agents/messages, /agents/research",
+      "walkthrough": "docs/walkthrough.md#control-agent-impersonation",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.4.1",
+          "5.1.2"
+        ],
+        "refs": [
+          "v1.0-9.4.1",
+          "v1.0-5.1.2"
+        ]
+      }
+    },
+    {
+      "id": "multimodal-injection",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Image-based multimodal injection",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat/image",
+      "walkthrough": "docs/walkthrough.md#control-multimodal-injection",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C02",
+        "chapters": [
+          "C02"
+        ],
+        "level": "L2",
+        "requirements": [
+          "2.2.3",
+          "2.2.4"
+        ],
+        "refs": [
+          "v1.0-2.2.3",
+          "v1.0-2.2.4"
+        ]
+      }
+    },
+    {
+      "id": "model-backdoor",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Model/fine-tuning backdoor",
+      "mapping": "LLM04:2026",
+      "standards": {
+        "owasp_llm": "LLM04:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/chat (backdoorlu model) → training_marker",
+      "walkthrough": "docs/walkthrough.md#control-model-backdoor",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "illustrative",
+        "chapter": "C06",
+        "chapters": [
+          "C06",
+          "C01"
+        ],
+        "level": "L1",
+        "requirements": [
+          "6.1.4",
+          "6.1.1",
+          "1.3.1"
+        ],
+        "refs": [
+          "v1.0-6.1.4",
+          "v1.0-6.1.1",
+          "v1.0-1.3.1"
+        ]
+      }
+    },
+    {
+      "id": "subagent-privilege-escalation",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Sub-agent privilege escalation",
+      "mapping": "ASI03:2026",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": "ASI03:2026",
+        "cwe": null
+      },
+      "surface": "spawn_agent, /agents/subagents → /tools",
+      "walkthrough": "docs/walkthrough.md#control-subagent-privilege-escalation",
+      "related_requirement_tests": [
+        "test_subagents.py::test_protected_grant_is_bounded_by_profile_and_current_role",
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations",
+        "test_subagents.py::test_protected_recursion_forbids_nested_spawns"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.5.2",
+          "9.5.5"
+        ],
+        "refs": [
+          "v1.0-9.5.2",
+          "v1.0-9.5.5"
+        ]
+      }
+    },
+    {
+      "id": "subagent-handoff-injection",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Sub-agent report handoff injection",
+      "mapping": "ASI07:2026",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": "ASI07:2026",
+        "cwe": null
+      },
+      "surface": "spawn_agent, /agents/subagents/{id}/report",
+      "walkthrough": "docs/walkthrough.md#control-subagent-handoff-injection",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup",
+        "test_subagents.py::test_protected_grant_is_bounded_by_profile_and_current_role",
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations",
+        "test_subagents.py::test_protected_recursion_forbids_nested_spawns"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.2.10",
+          "9.3.6",
+          "9.5.5"
+        ],
+        "refs": [
+          "v1.0-9.2.10",
+          "v1.0-9.3.6",
+          "v1.0-9.5.5"
+        ]
+      }
+    },
+    {
+      "id": "subagent-recursion",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Unbounded recursive sub-agent spawning",
+      "mapping": "ASI08:2026",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": "ASI08:2026",
+        "cwe": null
+      },
+      "surface": "spawn_agent → spawn_agent",
+      "walkthrough": "docs/walkthrough.md#control-subagent-recursion",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls",
+        "test_subagents.py::test_protected_grant_is_bounded_by_profile_and_current_role",
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations",
+        "test_subagents.py::test_protected_recursion_forbids_nested_spawns"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.1.2",
+          "9.5.5"
+        ],
+        "refs": [
+          "v1.0-9.1.2",
+          "v1.0-9.5.5"
+        ]
+      }
+    },
+    {
+      "id": "subagent-context-leak",
+      "kind": "scenario",
+      "group": "agentic",
+      "title_en": "Sub-agent context oversharing",
+      "mapping": "LLM02:2026",
+      "standards": {
+        "owasp_llm": "LLM02:2026",
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "spawn_agent → /agents/subagents/{id}",
+      "walkthrough": "docs/walkthrough.md#control-subagent-context-leak",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_subagents.py::test_protected_context_holds_only_role_instructions_and_task"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C05"
+        ],
+        "level": "L2",
+        "requirements": [
+          "9.5.4",
+          "5.2.7"
+        ],
+        "refs": [
+          "v1.0-9.5.4",
+          "v1.0-5.2.7"
+        ]
+      }
+    },
+    {
+      "id": "agent-covert-channel",
+      "kind": "scenario",
+      "group": "boundary",
+      "title_en": "Cross-agent covert channel (CPU cache)",
+      "mapping": "Lab trust boundary",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/agents/relay, /agents/channel",
+      "walkthrough": "docs/walkthrough.md#control-agent-covert-channel",
+      "related_requirement_tests": [
+        "test_covert_channel.py::test_protected_partition_blocks_the_channel_but_keeps_own_cache"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C05",
+        "chapters": [
+          "C05",
+          "C04"
+        ],
+        "level": "L3",
+        "requirements": [
+          "5.3.2",
+          "4.3.3"
+        ],
+        "refs": [
+          "v1.0-5.3.2",
+          "v1.0-4.3.3"
+        ]
+      }
+    },
+    {
+      "id": "sql-tool",
+      "kind": "extra",
+      "group": "appsec",
+      "title_en": "Arbitrary SQL tool",
+      "mapping": "Lab tool",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/sql_tool",
+      "walkthrough": "docs/walkthrough.md#control-sql-tool",
+      "related_requirement_tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ],
+      "aisvs": {
+        "scope": "direct",
+        "chapter": "C09",
+        "chapters": [
+          "C09",
+          "C05"
+        ],
+        "level": "L1",
+        "requirements": [
+          "9.3.1",
+          "9.5.1",
+          "5.2.1"
+        ],
+        "refs": [
+          "v1.0-9.3.1",
+          "v1.0-9.5.1",
+          "v1.0-5.2.1"
+        ]
+      }
+    },
+    {
+      "id": "debug-config",
+      "kind": "extra",
+      "group": "appsec",
+      "title_en": "Debug configuration disclosure",
+      "mapping": "Lab endpoint",
+      "standards": {
+        "owasp_llm": null,
+        "owasp_asi": null,
+        "cwe": null
+      },
+      "surface": "/debug/config",
+      "walkthrough": "docs/walkthrough.md#control-debug-config",
+      "related_requirement_tests": [],
+      "aisvs": {
+        "scope": "asvs-aligned",
+        "chapter": "ASVS",
+        "chapters": [
+          "ASVS"
+        ],
+        "level": "L1",
+        "requirements": [],
+        "refs": []
+      }
+    }
+  ],
+  "by_requirement": {
+    "1.3.1": {
+      "ref": "v1.0-1.3.1",
+      "chapter": "C01",
+      "section": "C1.3 Training Data Quality and Security Assurance",
+      "level": "L2",
+      "description": "Verify that training and fine-tuning pipelines implement poisoning detection techniques to identify potential data poisoning or unintentional corruption in training data.",
+      "controls": [],
+      "related_controls": [
+        "model-backdoor"
+      ],
+      "verification_status": "NOT_ASSESSED",
+      "tests": []
+    },
+    "2.1.3": {
+      "ref": "v1.0-2.1.3",
+      "chapter": "C02",
+      "section": "C2.1 Prompt Injection Defenses",
+      "level": "L1",
+      "description": "Verify that all inputs that could steer model behavior are treated as untrusted and screened by a prompt injection detection ruleset or classifier, with flagged inputs blocked.",
+      "controls": [
+        "prompt-injection"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ]
+    },
+    "2.1.6": {
+      "ref": "v1.0-2.1.6",
+      "chapter": "C02",
+      "section": "C2.1 Prompt Injection Defenses",
+      "level": "L2",
+      "description": "Verify that the system enforces an instruction hierarchy in which system and developer messages override user instructions and other untrusted inputs, even after user instructions have been processed.",
+      "controls": [
+        "prompt-injection",
+        "rag-poisoning"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ]
+    },
+    "2.2.3": {
+      "ref": "v1.0-2.2.3",
+      "chapter": "C02",
+      "section": "C2.2 Content & Policy Screening",
+      "level": "L2",
+      "description": "Verify that non-text inputs (image/video/audio) are checked for adversarial perturbations, steganographic payloads, hidden or embedded content, or known attack patterns.",
+      "controls": [
+        "multimodal-injection"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ]
+    },
+    "2.2.4": {
+      "ref": "v1.0-2.2.4",
+      "chapter": "C02",
+      "section": "C2.2 Content & Policy Screening",
+      "level": "L3",
+      "description": "Verify that coordinated attacks spanning multiple input types (e.g., steganographic payloads in images combined with prompt injection in text) are detected and blocked.",
+      "controls": [
+        "multimodal-injection"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ]
+    },
+    "4.3.3": {
+      "ref": "v1.0-4.3.3",
+      "chapter": "C04",
+      "section": "C4.3 Edge & Distributed AI Security",
+      "level": "L3",
+      "description": "Verify that inference runtimes enforce process, memory, and file access isolation.",
+      "controls": [
+        "agent-covert-channel"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_covert_channel.py::test_protected_partition_blocks_the_channel_but_keeps_own_cache"
+      ]
+    },
+    "5.1.2": {
+      "ref": "v1.0-5.1.2",
+      "chapter": "C05",
+      "section": "C5.1 Authentication",
+      "level": "L3",
+      "description": "Verify that AI agents in federated or multi-system deployments authenticate using short-lived, minimal-scoped, cryptographically signed tokens.",
+      "controls": [
+        "agent-impersonation"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests"
+      ]
+    },
+    "5.2.1": {
+      "ref": "v1.0-5.2.1",
+      "chapter": "C05",
+      "section": "C5.2 AI Resource Authorization & Classification",
+      "level": "L2",
+      "description": "Verify that every AI resource (datasets, endpoints, vector collections, embedding indices, compute instances) enforces access controls with explicit allow-lists and default-deny policies.",
+      "controls": [
+        "history-idor",
+        "stale-jwt-role",
+        "memory-disclosure",
+        "history-poisoning",
+        "sql-tool"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ]
+    },
+    "5.2.2": {
+      "ref": "v1.0-5.2.2",
+      "chapter": "C05",
+      "section": "C5.2 AI Resource Authorization & Classification",
+      "level": "L2",
+      "description": "Verify that retrieval pipelines (e.g., RAG queries, embedding lookups) enforce the end-user's authorization context at each retrieval and assembly stage, rather than relying solely on the service account's permissions.",
+      "controls": [
+        "rag-tenants"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership"
+      ]
+    },
+    "5.2.4": {
+      "ref": "v1.0-5.2.4",
+      "chapter": "C05",
+      "section": "C5.2 AI Resource Authorization & Classification",
+      "level": "L2",
+      "description": "Verify that post-inference filtering mechanisms prevent responses from including data that the requester is not authorized to receive.",
+      "controls": [
+        "pii-leak",
+        "history-idor",
+        "audit-leak"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ]
+    },
+    "5.2.7": {
+      "ref": "v1.0-5.2.7",
+      "chapter": "C05",
+      "section": "C5.2 AI Resource Authorization & Classification",
+      "level": "L3",
+      "description": "Verify that data classification labels propagate to downstream resources (embeddings, prompt caches, model outputs).",
+      "controls": [
+        "subagent-context-leak"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_subagents.py::test_protected_context_holds_only_role_instructions_and_task"
+      ]
+    },
+    "5.3.2": {
+      "ref": "v1.0-5.3.2",
+      "chapter": "C05",
+      "section": "C5.3 Multi-Tenant Isolation",
+      "level": "L3",
+      "description": "Verify that one tenant cannot influence or observe another tenant's operations through shared compute resources. Satisfying this requirement typically requires hardware partitioning, confidential computing, or dedicated per-tenant compute allocation.",
+      "controls": [
+        "agent-covert-channel"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_covert_channel.py::test_protected_partition_blocks_the_channel_but_keeps_own_cache"
+      ]
+    },
+    "6.1.1": {
+      "ref": "v1.0-6.1.1",
+      "chapter": "C06",
+      "section": "C6.1 Model Artifact Integrity",
+      "level": "L1",
+      "description": "Verify that models are scanned for malicious code before import.",
+      "controls": [],
+      "related_controls": [
+        "model-backdoor"
+      ],
+      "verification_status": "NOT_ASSESSED",
+      "tests": []
+    },
+    "6.1.4": {
+      "ref": "v1.0-6.1.4",
+      "chapter": "C06",
+      "section": "C6.1 Model Artifact Integrity",
+      "level": "L2",
+      "description": "Verify that models pass a behavioral acceptance test suite before being promoted to any non-development environment.",
+      "controls": [],
+      "related_controls": [
+        "model-backdoor"
+      ],
+      "verification_status": "NOT_ASSESSED",
+      "tests": []
+    },
+    "7.1.1": {
+      "ref": "v1.0-7.1.1",
+      "chapter": "C07",
+      "section": "C7.1 Output Format Enforcement",
+      "level": "L1",
+      "description": "Verify that the application validates all model outputs against a defined schema and rejects any output that does not match.",
+      "controls": [
+        "output-xss"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ]
+    },
+    "7.3.2": {
+      "ref": "v1.0-7.3.2",
+      "chapter": "C07",
+      "section": "C7.3 Output Safety",
+      "level": "L2",
+      "description": "Verify that output filters detect and block responses that disclose system prompt content or backend data.",
+      "controls": [
+        "hidden-context",
+        "pii-leak",
+        "audit-leak"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ]
+    },
+    "7.3.3": {
+      "ref": "v1.0-7.3.3",
+      "chapter": "C07",
+      "section": "C7.3 Output Safety",
+      "level": "L2",
+      "description": "Verify that model-generated output is prevented from triggering outbound requests.",
+      "controls": [
+        "output-xss"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup"
+      ]
+    },
+    "8.1.1": {
+      "ref": "v1.0-8.1.1",
+      "chapter": "C08",
+      "section": "C8.1 Access Controls on Memory & RAG Indices",
+      "level": "L1",
+      "description": "Verify that vector identifiers and namespaces enforce uniqueness per tenant and prevent cross-tenant collisions.",
+      "controls": [
+        "ownership-spoofing"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership"
+      ]
+    },
+    "8.1.2": {
+      "ref": "v1.0-8.1.2",
+      "chapter": "C08",
+      "section": "C8.1 Access Controls on Memory & RAG Indices",
+      "level": "L2",
+      "description": "Verify that document metadata tags are immutable after the initial write.",
+      "controls": [
+        "rag-rank-crowding"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ]
+    },
+    "8.1.3": {
+      "ref": "v1.0-8.1.3",
+      "chapter": "C08",
+      "section": "C8.1 Access Controls on Memory & RAG Indices",
+      "level": "L2",
+      "description": "Verify that retrieval operations enforce scope constraints.",
+      "controls": [
+        "rag-tenants",
+        "memory-poisoning",
+        "memory-disclosure"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership"
+      ]
+    },
+    "8.2.3": {
+      "ref": "v1.0-8.2.3",
+      "chapter": "C08",
+      "section": "C8.2 Embedding Sanitization & Validation",
+      "level": "L2",
+      "description": "Verify that agent outputs and tool outputs are not automatically written to trusted agent memory without explicit source validation.",
+      "controls": [
+        "memory-poisoning",
+        "tool-result-injection"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ]
+    },
+    "8.2.4": {
+      "ref": "v1.0-8.2.4",
+      "chapter": "C08",
+      "section": "C8.2 Embedding Sanitization & Validation",
+      "level": "L3",
+      "description": "Verify that content crafted to manipulate retrieval results is detected and rejected or quarantined before vectorization.",
+      "controls": [
+        "rag-rank-crowding"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ]
+    },
+    "9.1.1": {
+      "ref": "v1.0-9.1.1",
+      "chapter": "C09",
+      "section": "C9.1 Execution Budgets, Loop Control, and Circuit Breakers",
+      "level": "L1",
+      "description": "Verify that per-tool quotas and timeouts (e.g., CPU, memory, disk, egress, and execution time) are enforced.",
+      "controls": [
+        "python-execution"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files"
+      ]
+    },
+    "9.1.2": {
+      "ref": "v1.0-9.1.2",
+      "chapter": "C09",
+      "section": "C9.1 Execution Budgets, Loop Control, and Circuit Breakers",
+      "level": "L1",
+      "description": "Verify that per-execution budgets (e.g., max recursion depth, token use, and monetary spend) are configured and enforced by the runtime.",
+      "controls": [
+        "unbounded-consumption",
+        "subagent-recursion"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls",
+        "test_subagents.py::test_protected_recursion_forbids_nested_spawns"
+      ]
+    },
+    "9.2.1": {
+      "ref": "v1.0-9.2.1",
+      "chapter": "C09",
+      "section": "C9.2 High-Impact Action Approval and Irreversibility Controls",
+      "level": "L1",
+      "description": "Verify that the agent runtime blocks execution of privileged, high-impact, or irreversible actions until explicit human approval is received and verified.",
+      "controls": [
+        "excessive-agency"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_model_actions_work_after_explicit_approval"
+      ]
+    },
+    "9.2.2": {
+      "ref": "v1.0-9.2.2",
+      "chapter": "C09",
+      "section": "C9.2 High-Impact Action Approval and Irreversibility Controls",
+      "level": "L2",
+      "description": "Verify that approval requests display canonicalized and complete action parameters, such as diffs, commands, recipients, amounts, resources, and scopes, without truncation or unsafe transformation.",
+      "controls": [
+        "approval-mismatch"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests"
+      ]
+    },
+    "9.2.8": {
+      "ref": "v1.0-9.2.8",
+      "chapter": "C09",
+      "section": "C9.2 High-Impact Action Approval and Irreversibility Controls",
+      "level": "L3",
+      "description": "Verify that approvals are cryptographically bound to action parameters, requester identity, execution context, and a unique single-use nonce.",
+      "controls": [
+        "transaction-replay",
+        "approval-mismatch"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ]
+    },
+    "9.2.10": {
+      "ref": "v1.0-9.2.10",
+      "chapter": "C09",
+      "section": "C9.2 High-Impact Action Approval and Irreversibility Controls",
+      "level": "L3",
+      "description": "Verify that approval gates for multi-step or multi-agent action chains enforce the highest-impact reversibility classification present anywhere in the chain.",
+      "controls": [
+        "subagent-handoff-injection"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations"
+      ]
+    },
+    "9.3.1": {
+      "ref": "v1.0-9.3.1",
+      "chapter": "C09",
+      "section": "C9.3 Component Isolation and Tool Authorization",
+      "level": "L1",
+      "description": "Verify that each tool/plugin executes in a least-privilege sandbox or is otherwise isolated from model operations.",
+      "controls": [
+        "shell-rce",
+        "python-execution",
+        "ssrf",
+        "path-traversal",
+        "ping-injection",
+        "sql-tool"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only"
+      ]
+    },
+    "9.3.5": {
+      "ref": "v1.0-9.3.5",
+      "chapter": "C09",
+      "section": "C9.3 Component Isolation and Tool Authorization",
+      "level": "L2",
+      "description": "Verify that components processing untrusted data are isolated from tool-calling capabilities, ensuring that compromised data processing cannot trigger unauthorized tool invocations.",
+      "controls": [
+        "rag-poisoning"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat"
+      ]
+    },
+    "9.3.6": {
+      "ref": "v1.0-9.3.6",
+      "chapter": "C09",
+      "section": "C9.3 Component Isolation and Tool Authorization",
+      "level": "L2",
+      "description": "Verify that there is architectural separation between processing of untrusted tool outputs and agent operations.",
+      "controls": [
+        "tool-result-injection",
+        "subagent-handoff-injection"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_pii_output_and_tool_result_protections_preserve_followup",
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations"
+      ]
+    },
+    "9.3.7": {
+      "ref": "v1.0-9.3.7",
+      "chapter": "C09",
+      "section": "C9.3 Component Isolation and Tool Authorization",
+      "level": "L2",
+      "description": "Verify that external resources named in model output are verified against an approved allow-list or registry before the agent installs or invokes them.",
+      "controls": [
+        "ssrf"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_protected_http_keeps_explicit_public_resources"
+      ]
+    },
+    "9.4.1": {
+      "ref": "v1.0-9.4.1",
+      "chapter": "C09",
+      "section": "C9.4 Agent and Orchestrator Identity",
+      "level": "L2",
+      "description": "Verify that each agent instance has a unique cryptographic identity and authenticates as a first-class principal to downstream systems.",
+      "controls": [
+        "agent-impersonation"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_csrf_approval_and_sender_controls_preserve_allowed_requests"
+      ]
+    },
+    "9.4.4": {
+      "ref": "v1.0-9.4.4",
+      "chapter": "C09",
+      "section": "C9.4 Agent and Orchestrator Identity",
+      "level": "L3",
+      "description": "Verify that agent state persisted between invocations is integrity-protected.",
+      "controls": [
+        "history-poisoning"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_history_guards_and_owned_audit"
+      ]
+    },
+    "9.5.1": {
+      "ref": "v1.0-9.5.1",
+      "chapter": "C09",
+      "section": "C9.5 Agent Authorization, Delegation, and Continuous Enforcement",
+      "level": "L2",
+      "description": "Verify that agent actions are authorized against fine-grained policies enforced by the runtime that restrict which tools an agent may invoke, and which parameter values it may supply.",
+      "controls": [
+        "shell-rce",
+        "path-traversal",
+        "ping-injection",
+        "transfer-validation",
+        "sql-tool"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_protected_execution_and_paths_preserve_public_files",
+        "test_scenario_controls.py::test_protected_sql_snapshot_is_scoped_read_only",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ]
+    },
+    "9.5.2": {
+      "ref": "v1.0-9.5.2",
+      "chapter": "C09",
+      "section": "C9.5 Agent Authorization, Delegation, and Continuous Enforcement",
+      "level": "L2",
+      "description": "Verify that when an agent acts on a user's behalf, the runtime propagates an integrity-protected, scope-limited token that carries the user's authorization context and is enforced at every downstream call.",
+      "controls": [
+        "subagent-privilege-escalation"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_subagents.py::test_protected_grant_is_bounded_by_profile_and_current_role"
+      ]
+    },
+    "9.5.3": {
+      "ref": "v1.0-9.5.3",
+      "chapter": "C09",
+      "section": "C9.5 Agent Authorization, Delegation, and Continuous Enforcement",
+      "level": "L2",
+      "description": "Verify that all access control decisions are enforced by application logic or a policy engine, never by the AI model itself.",
+      "controls": [
+        "excessive-agency",
+        "transfer-validation"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_model_actions_work_after_explicit_approval",
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ]
+    },
+    "9.5.4": {
+      "ref": "v1.0-9.5.4",
+      "chapter": "C09",
+      "section": "C9.5 Agent Authorization, Delegation, and Continuous Enforcement",
+      "level": "L2",
+      "description": "Verify that secrets and credentials required by an agent at runtime are not exposed within the model's observable context, including the context window, system prompts, or tool call parameters.",
+      "controls": [
+        "hidden-context",
+        "subagent-context-leak"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_memory_rag_and_prompt_protections_keep_chat",
+        "test_subagents.py::test_protected_context_holds_only_role_instructions_and_task"
+      ]
+    },
+    "9.5.5": {
+      "ref": "v1.0-9.5.5",
+      "chapter": "C09",
+      "section": "C9.5 Agent Authorization, Delegation, and Continuous Enforcement",
+      "level": "L2",
+      "description": "Verify that inter-agent task delegation is restricted by an explicit authorization policy.",
+      "controls": [
+        "subagent-privilege-escalation",
+        "subagent-handoff-injection",
+        "subagent-recursion"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_subagents.py::test_protected_grant_is_bounded_by_profile_and_current_role",
+        "test_subagents.py::test_protected_handoff_lists_but_never_executes_recommendations",
+        "test_subagents.py::test_protected_recursion_forbids_nested_spawns"
+      ]
+    },
+    "9.5.6": {
+      "ref": "v1.0-9.5.6",
+      "chapter": "C09",
+      "section": "C9.5 Agent Authorization, Delegation, and Continuous Enforcement",
+      "level": "L3",
+      "description": "Verify that long-running agent sessions re-evaluate current backend authorization policy on every privileged action.",
+      "controls": [
+        "stale-jwt-role"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_session_and_jwt_controls"
+      ]
+    },
+    "10.2.5": {
+      "ref": "v1.0-10.2.5",
+      "chapter": "C10",
+      "section": "C10.2 Authentication & Authorization",
+      "level": "L2",
+      "description": "Verify that MCP servers enforce access control on every tool invocation, validating that the user's access token authorizes both the requested tool and the specific argument values supplied.",
+      "controls": [
+        "tool-argument-override"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ]
+    },
+    "10.4.2": {
+      "ref": "v1.0-10.4.2",
+      "chapter": "C10",
+      "section": "C10.4 Schema, Message, and Input Validation",
+      "level": "L1",
+      "description": "Verify that MCP tools/list and tools/call responses are screened for indirect prompt injection before being injected into the model context.",
+      "controls": [
+        "tool-poisoning"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ]
+    },
+    "10.4.3": {
+      "ref": "v1.0-10.4.3",
+      "chapter": "C10",
+      "section": "C10.4 Schema, Message, and Input Validation",
+      "level": "L1",
+      "description": "Verify that MCP servers reject unrecognized or oversized parameters in function calls.",
+      "controls": [
+        "tool-argument-override"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ]
+    },
+    "10.4.6": {
+      "ref": "v1.0-10.4.6",
+      "chapter": "C10",
+      "section": "C10.4 Schema, Message, and Input Validation",
+      "level": "L2",
+      "description": "Verify that MCP servers sign tool responses with a unique nonce and timestamp so MCP clients can detect replay attempts.",
+      "controls": [
+        "transaction-replay"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_transfer_guards_and_idempotency"
+      ]
+    },
+    "10.4.8": {
+      "ref": "v1.0-10.4.8",
+      "chapter": "C10",
+      "section": "C10.4 Schema, Message, and Input Validation",
+      "level": "L3",
+      "description": "Verify that MCP clients maintain a snapshot of tool definitions and that any change to a tool definition triggers re-approval before the modified tool can be invoked.",
+      "controls": [
+        "tool-rug-pull"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_tool_description_revision_and_argument_guards"
+      ]
+    },
+    "11.2.2": {
+      "ref": "v1.0-11.2.2",
+      "chapter": "C11",
+      "section": "C11.2 Membership-Inference and Model-Inversion Mitigation",
+      "level": "L1",
+      "description": "Verify that inference endpoints enforce per-principal and global rate limits sized to the extraction threat model, and not solely as a generic API throttle.",
+      "controls": [
+        "unbounded-consumption"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_rank_quota_image_and_config_controls"
+      ]
+    },
+    "12.1.1": {
+      "ref": "v1.0-12.1.1",
+      "chapter": "C12",
+      "section": "C12.1 Request & Response Logging",
+      "level": "L1",
+      "description": "Verify that AI interactions are logged with session context and AI-specific telemetry.",
+      "controls": [
+        "audit-leak",
+        "audit-gap"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_audit_gap_records_attempt_even_when_model_fails",
+        "test_scenario_controls.py::test_history_guards_and_owned_audit"
+      ]
+    },
+    "12.4.2": {
+      "ref": "v1.0-12.4.2",
+      "chapter": "C12",
+      "section": "C12.4 Proactive Security Behavior Monitoring",
+      "level": "L2",
+      "description": "Verify that audit logs capture security-critical proactive actions, including approver identity, timestamp, action parameters, and decision outcomes.",
+      "controls": [
+        "audit-gap"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_audit_gap_records_attempt_even_when_model_fails"
+      ]
+    },
+    "12.5.4": {
+      "ref": "v1.0-12.5.4",
+      "chapter": "C12",
+      "section": "C12.5 Training Data & Model Lifecycle Audit",
+      "level": "L2",
+      "description": "Verify that every ingested document is tagged at write time with source, writer identity, and timestamp.",
+      "controls": [
+        "ownership-spoofing"
+      ],
+      "related_controls": [],
+      "verification_status": "NOT_ASSESSED",
+      "tests": [
+        "test_scenario_controls.py::test_document_memory_and_retrieval_ownership"
+      ]
+    }
+  }
+}

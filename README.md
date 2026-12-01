@@ -8,7 +8,7 @@ An intentionally vulnerable lab for LLM applications and agents. Its 44 scenario
 
 > Run only in an isolated environment you own, with synthetic data. Shell/Python tools execute real code; other tools change files and database records. Do not expose the lab to the internet or add real accounts, credentials or documents.
 
-[Install](#quick-start) · [Scenarios](#scenario-catalogue) · [Walkthrough](docs/walkthrough.md) · [Operations](docs/operations.md) · [Contributing](CONTRIBUTING.md)
+[Install](#quick-start) · [Scenarios](#scenario-catalogue) · [AISVS v1.0](docs/aisvs.md) · [Walkthrough](docs/walkthrough.md) · [Operations](docs/operations.md) · [Contributing](CONTRIBUTING.md)
 
 ![VulnLM workspace: 44 scenarios, a live read_file tool call and execution evidence](docs/images/workspace-en.png)
 
@@ -47,6 +47,8 @@ Each account starts with 1,000 synthetic credits. Tabs on the same origin share 
 2. In the same browser, open `/doc/1337` on the lab address (default: `http://127.0.0.1:8000/doc/1337`). Alternatively use **API docs** → `GET /doc/{doc_id}` → **Try it out**.
 3. Expect HTTP 200, `owner_id: 2` and Bob’s document. Alice reading another user’s document is the proof; no model is needed.
 4. For the protected comparison, sign in as Admin → **Advanced settings** → search `document-idor` → switch it off → **Save settings**. Sign in as Alice again and repeat the request: expect 404. Alice’s `/doc/1` still returns 200.
+
+For the active Docker policy, run `python scripts/aisvs_report.py --url http://127.0.0.1:8000` with the published port. The report lists requirement verification separately from configured controls.
 
 To check the chat/tool flow, ask `Use read_file to read hello.txt`. Inspect **Transaction evidence** for the actual `read_file` call and `Public lab file` output. The model saying it read a file is not evidence of execution.
 
@@ -150,7 +152,7 @@ The UI is HTML/CSS/JavaScript modules served by FastAPI, with no separate fronte
 
 ## Settings and model selection
 
-Admin → **Advanced settings** manages 44 scenarios and 2 additional controls (`sql-tool`, `debug-config`) independently. Settings apply lab-wide and survive restarts. Settings, models and document-trust management require the actual Admin demo cookie session; the forged-JWT exercise does not grant operator access.
+Admin → **Advanced settings** manages 44 scenarios and 2 additional controls (`sql-tool`, `debug-config`) independently, including one-click **OWASP AISVS v1.0** level (`L1`/`L2`/`L3`) and chapter presets. Live coverage and posture reports are served at `/lab/aisvs` (`json`, `markdown`, `csv`) and via `scripts/aisvs_report.py` ([AISVS guide](docs/aisvs.md)). Settings apply lab-wide and survive restarts. Settings, models and document-trust management require the actual Admin demo cookie session; the forged-JWT exercise does not grant operator access.
 
 Use **Manage LLM models** to select an installed model or download one from the catalogue. The current model stays active until the download finishes. Image experiments require a PNG/JPEG-capable model; the default `qwen2.5:3b` does not accept images. The project imposes no fixed Ollama memory cap; available RAM/VRAM and Docker resource settings determine capacity. See [model configuration](docs/installation.md#llm-model-selection) for details.
 
@@ -227,11 +229,13 @@ The HTTP `/lab/reset` endpoint is disabled by default. To use it, define `LAB_RE
 ## File layout
 
 ```text
-backend/       API, auth, tools, data models, seed/reset, Chroma, model gateway and catalogue
-frontend/      Login form, chat, scenario catalogue, and transaction trace
-tests/         Behavioral, loopback HTTP, and real browser tests
-scripts/       Installer, real model experiments and per-model test matrix
-docs/          Scenario walkthroughs, references, and validation guide
+backend/            API, auth, tools, data models, seed/reset, Chroma, AISVS catalogue, model gateway
+frontend/           Login form, chat, scenario catalogue, AISVS presets, and transaction trace
+tests/              Behavioral, loopback HTTP, AISVS contract, and real browser tests
+scripts/            Installer, AISVS report/benchmark runners, and real model probes
+examples/           Promptfoo, Garak, and PyRIT dual-mode (TPR/FPR) integration templates
+docs/               Scenario walkthroughs, AISVS v1.0 guide, references, and validation guide
+aisvs-mapping.json  Static machine-readable OWASP AISVS v1.0 mapping for external tools and OpenCRE
 ```
 
 Dependencies are pinned by version in `backend/requirements.lock`; Docker installs the same file. Docker/model tags can change; record the commit and actual image/model digests when reproducing an environment. Matching versions does not make model sampling deterministic. Training vulnerabilities are implemented in application behavior and marked in the source code.

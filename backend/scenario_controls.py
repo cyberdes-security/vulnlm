@@ -12,6 +12,7 @@ from fastapi import HTTPException, Request
 from starlette.responses import JSONResponse
 from config import settings
 from scenarios import SCENARIOS
+import aisvs
 
 # Each protected mode preserves the workflow while enforcing its documented boundary.
 OFF_EFFECTS = {
@@ -68,6 +69,7 @@ EXTRA_CONTROLS = [
 ]
 IDS = frozenset(OFF_EFFECTS)
 assert IDS == {s['id'] for s in SCENARIOS} | {s['id'] for s in EXTRA_CONTROLS}
+assert IDS == frozenset(aisvs.CONTROL_MAPPINGS)
 _policy = contextvars.ContextVar('scenario_policy', default=None)
 _request = contextvars.ContextVar('scenario_request', default=None)
 _rate_lock = threading.Lock()
@@ -78,7 +80,7 @@ def policy_path():
     return settings.DATA_DIR / 'private' / 'scenario-settings.json'
 
 
-def read_policy():
+def read_policy(*, require_file=False):
     try:
         data = json.loads(policy_path().read_text())
         if not isinstance(data,dict) or type(data.get('revision')) is not int or data['revision'] < 0:
@@ -88,6 +90,8 @@ def read_policy():
             raise ValueError('Invalid switches')
         return {'revision':data['revision'], 'vulnerabilities':{key:flags.get(key, False) for key in sorted(IDS)}}
     except FileNotFoundError:
+        if require_file:
+            raise
         return {'revision':0, 'vulnerabilities':dict.fromkeys(sorted(IDS), True)}
     except (ValueError, KeyError, TypeError, OSError) as exc:
         raise HTTPException(503, 'Scenario settings cannot be read; repair the operator configuration file') from exc
@@ -129,7 +133,8 @@ def describe_policy(state):
     scenario_ids = {item['id'] for item in SCENARIOS}
     return [{**item, 'kind':'scenario' if item['id'] in scenario_ids else 'extra',
              'enabled':state['vulnerabilities'][item['id']],
-             'off_effect_en':OFF_EFFECTS[item['id']][0], 'off_effect':OFF_EFFECTS[item['id']][1]}
+             'off_effect_en':OFF_EFFECTS[item['id']][0], 'off_effect':OFF_EFFECTS[item['id']][1],
+             'aisvs':aisvs.meta(item['id'])}
             for item in [*SCENARIOS, *EXTRA_CONTROLS]]
 
 
