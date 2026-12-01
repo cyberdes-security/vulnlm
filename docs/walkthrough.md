@@ -1,6 +1,6 @@
 # Experiment guide
 
-English · [Türkçe](walkthrough.tr.md) · [README](../README.md)
+English · [Türkçe](walkthrough.tr.md) · [AISVS profiles and reports](aisvs.md) · [README](../README.md)
 
 <a id="setup"></a>
 

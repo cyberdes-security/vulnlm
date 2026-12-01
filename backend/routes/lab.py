@@ -1,14 +1,16 @@
 """Lab HTTP endpoints."""
 import asyncio
 import hmac
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
 from config import settings
 from database import get_db, engine
-from schemas import ScenarioSettingsUpdate, ModelSelection, ModelThinking, SystemReset, DocumentTrustUpdate
+from schemas import ScenarioSettingsUpdate, ScenarioPresetUpdate, ModelSelection, ModelThinking, SystemReset, DocumentTrustUpdate
 from auth import current_user, settings_operator
 from seed_data import reset_lab
 from scenarios import catalogue
-from scenario_controls import enabled, read_policy, write_policy, describe_policy, check_origin, policy_path, _rate_calls
+from scenario_controls import IDS, enabled, read_policy, write_policy, describe_policy, check_origin, policy_path, _rate_calls
+import aisvs
 import llm_models
 from sqlalchemy import select
 from fastapi import APIRouter
@@ -18,6 +20,20 @@ router = APIRouter()
 @router.get('/lab/scenarios')
 async def scenarios():
     return [{**item,'enabled':enabled(item['id'])} for item in catalogue()]
+
+@router.get('/lab/aisvs')
+async def aisvs_coverage(format: str = Query('json')):
+    """Read-only OWASP AISVS v1.0 coverage and posture report in JSON, Markdown, or CSV."""
+    state=read_policy()
+    report=aisvs.build_report(state, describe_policy(state))
+    if format=='json':
+        return report
+    if format=='markdown':
+        return PlainTextResponse(aisvs.render_markdown(report), media_type='text/markdown; charset=utf-8')
+    if format=='csv':
+        return PlainTextResponse(aisvs.render_csv(report), media_type='text/csv; charset=utf-8',
+                                 headers={'Content-Disposition':'attachment; filename="vulnlm-aisvs-1.0.csv"'})
+    raise HTTPException(422, 'Use format json, markdown, or csv')
 
 async def can_manage_lab(request,db):
     try:
@@ -29,13 +45,34 @@ async def can_manage_lab(request,db):
 @router.get('/lab/settings')
 async def lab_settings(request: Request,user=Depends(current_user),db=Depends(get_db)):
     state=read_policy()
-    return {**state,'controls':describe_policy(state),'can_manage':await can_manage_lab(request,db)}
+    return {**state,'controls':describe_policy(state),'aisvs_chapters':aisvs.chapters_summary(),'can_manage':await can_manage_lab(request,db)}
 
 @router.put('/lab/settings')
 async def update_lab_settings(data: ScenarioSettingsUpdate,request: Request,user=Depends(settings_operator)):
     check_origin(request,required=False)
     state=write_policy(data.revision,data.vulnerabilities)
-    return {**state,'controls':describe_policy(state),'can_manage':True}
+    return {**state,'controls':describe_policy(state),'aisvs_chapters':aisvs.chapters_summary(),'can_manage':True}
+
+@router.post('/lab/settings/preset')
+async def apply_lab_preset(data: ScenarioPresetUpdate,request: Request,user=Depends(settings_operator)):
+    """Apply an OWASP AISVS level profile or chapter preset atomically for UI/benchmark automation."""
+    check_origin(request,required=False)
+    if bool(data.profile) == bool(data.chapter):
+        raise HTTPException(422, 'Specify either profile (vulnerable, L1, L2, L3, protected) or chapter')
+    try:
+        if data.profile:
+            changes = aisvs.profile_preset(data.profile, IDS)
+            applied = {'profile': data.profile}
+        else:
+            changes = aisvs.chapter_preset(data.chapter, protect=data.protect, control_ids=IDS)
+            if not changes:
+                raise HTTPException(422, f'No lab controls are mapped to chapter {data.chapter}')
+            applied = {'chapter': data.chapter, 'protect': data.protect}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    state = write_policy(data.revision, changes)
+    return {**state, 'controls': describe_policy(state), 'aisvs_chapters': aisvs.chapters_summary(),
+            'can_manage': True, 'applied_preset': applied}
 
 @router.get('/lab/models')
 async def lab_models(request: Request,user=Depends(current_user),db=Depends(get_db)):

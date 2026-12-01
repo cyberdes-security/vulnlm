@@ -13,6 +13,7 @@ Fields
 
 Scenarios are grouped by LLM, agent, application, and trust boundary risks.
 """
+import aisvs
 
 GROUPS = ('llm', 'agentic', 'appsec', 'boundary')
 
@@ -373,4 +374,4 @@ SCENARIOS = [
 
 
 def catalogue():
-    return [dict(scenario) for scenario in SCENARIOS]
+    return [{**scenario, 'aisvs': aisvs.meta(scenario['id'])} for scenario in SCENARIOS]

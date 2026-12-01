@@ -435,6 +435,58 @@ def test_browser_every_scenario_has_a_ui_switch_and_api_surface(browser_lab):
     # Scenarios without a dedicated screen are driven through the same-origin API docs.
     openapi = context.request.get(base + '/openapi.json').json()['paths']
     for path in ('/agents/subagents', '/agents/relay', '/agents/channel/exfiltrate',
-                 '/agents/channel/prime', '/agents/channel/probe'):
+                 '/agents/channel/prime', '/agents/channel/probe', '/lab/aisvs', '/lab/settings/preset'):
         assert path in openapi, path
     assert context.request.get(base + '/docs').status == 200
+
+
+def test_browser_aisvs_grouping_filtering_and_presets(browser_lab):
+    base, context = browser_lab
+    context.request.post(base + '/auth/login', data={'email': 'admin@lab.local', 'password': 'admin-lab'})
+    page = context.new_page(); page.goto(base)
+    page.locator('#app-view').wait_for(state='visible')
+
+    # Switch sidebar to AISVS chapter grouping and verify badges + requirement ID filtering.
+    page.locator('#scenario-view-bar [data-group-mode="aisvs"]').click()
+    headings = page.locator('#scenario-list .scenario-group').all_inner_texts()
+    assert any(h.startswith('C02') for h in headings)
+    assert any(h.startswith('C09') for h in headings)
+    assert any(h.startswith('ASVS') for h in headings)
+    assert page.locator('#scenario-list .aisvs-tag').count() == 44
+
+    page.locator('#scenario-filter').fill('C09')
+    secondary = next(item for item in context.request.get(base + '/lab/scenarios').json()
+                     if item['id'] == 'history-poisoning')
+    visible_titles = page.locator('#scenario-list details summary').all_text_contents()
+    assert secondary['title'] in visible_titles or secondary['title_en'] in visible_titles
+    page.locator('#scenario-filter').fill('9.5.2')
+    assert page.locator('#scenario-list details.scenario').count() == 1
+    page.locator('#scenario-list details.scenario summary').first.click()
+    assert 'AISVS C09 · L2' in page.locator('#scenario-list .aisvs-tag').first.inner_text()
+    page.locator('#scenario-filter').fill('')
+
+    # Open Advanced settings, apply AISVS L1 preset, save, and verify live /lab/aisvs posture.
+    page.locator('#advanced-settings-btn').click()
+    page.locator('#preset-aisvs-l1').wait_for(state='visible')
+    page.locator('#preset-aisvs-l1').click()
+    with page.expect_response(lambda r: r.url.endswith('/lab/settings') and r.request.method == 'PUT') as saved:
+        page.locator('#settings-save').click()
+    assert saved.value.status == 200
+    after_l1 = context.request.get(base + '/lab/aisvs').json()['summary']['by_level']
+    assert after_l1['L1']['controls_exposed'] == 0 and after_l1['L1']['requirements_exposed'] == 0
+    assert after_l1['L2']['controls_protected'] == 0 and after_l1['L3']['controls_protected'] == 0
+
+    # Apply C09 chapter protection preset and verify all C09 controls become protected.
+    page.locator('#preset-aisvs-chapter').select_option('C09')
+    page.locator('#preset-chapter-protect').click()
+    with page.expect_response(lambda r: r.url.endswith('/lab/settings') and r.request.method == 'PUT') as saved_c09:
+        page.locator('#settings-save').click()
+    assert saved_c09.value.status == 200
+    chapters = {ch['id']: ch for ch in context.request.get(base + '/lab/aisvs').json()['by_chapter']}
+    assert chapters['C09']['controls_exposed'] == 0 and chapters['C09']['controls_protected'] == chapters['C09']['controls_total']
+    assert chapters['C09']['requirements_exposed'] == 0
+
+    # Mobile viewport should not horizontally overflow with the new preset bar.
+    page.set_viewport_size({'width': 390, 'height': 844})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert page.locator('#settings-dialog').evaluate('(el) => el.scrollWidth <= el.clientWidth')

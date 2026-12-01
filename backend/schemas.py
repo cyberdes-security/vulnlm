@@ -113,6 +113,13 @@ class ScenarioSettingsUpdate(BaseModel):
     revision: int = Field(ge=0, strict=True)
     vulnerabilities: dict[str, StrictBool]
 
+class ScenarioPresetUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    revision: int = Field(ge=0, strict=True)
+    profile: str | None = None
+    chapter: str | None = None
+    protect: StrictBool = True
+
 class ModelSelection(BaseModel):
     model_config = ConfigDict(extra='forbid')
     model: str = Field(min_length=1, max_length=100)

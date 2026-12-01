@@ -1,6 +1,6 @@
 # Deney rehberi
 
-[English](walkthrough.md) · Türkçe · [README](../README.tr.md)
+[English](walkthrough.md) · Türkçe · [AISVS profil ve rapor rehberi](aisvs.tr.md) · [README](../README.tr.md)
 
 <a id="setup"></a>
 

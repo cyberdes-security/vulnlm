@@ -6,6 +6,7 @@ VulnLM scenarios use OWASP risk categories and CWE identifiers to organize secur
 
 - [OWASP GenAI LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/): reference for LLM risk categories.
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/): reference for agent memory, tool use, and approval boundaries.
+- [OWASP AI Security Verification Standard (AISVS) v1.0](https://github.com/OWASP/AISVS/tree/main/1.0/en): testable verification requirements (`C01`–`C12`, Levels `L1`–`L3`) pinned in `backend/aisvs_catalog.json`. See the [AISVS v1.0 guide and mapping](aisvs.md).
 - [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools): reference for tool definitions, `tools/list`, and `tools/call` messages.
 
 ## Category mapping

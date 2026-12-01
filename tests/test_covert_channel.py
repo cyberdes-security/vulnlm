@@ -49,6 +49,7 @@ def test_default_secret_is_the_hidden_canary_the_receiver_cannot_otherwise_read(
     assert result['recovered'] == canary and result['leaked'] is True
 
 
+@pytest.mark.aisvs('v1.0-5.3.2', 'v1.0-4.3.3')
 def test_protected_partition_blocks_the_channel_but_keeps_own_cache(alice):
     configure(alice, {'agent-covert-channel': False})
     blocked = exfiltrate(alice, secret=SECRET)

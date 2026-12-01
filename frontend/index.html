@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06131b">
 <link rel="icon" type="image/png" href="/static/assets/favicon.png">
 <link rel="apple-touch-icon" href="/static/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/static/style.css?v=11">
+<link rel="stylesheet" href="/static/style.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -57,7 +57,7 @@
 <div class="toggle"><label for="pii-toggle" data-i18n-html="pii_label">PII filter <small>intentionally incomplete</small></label><input type="checkbox" id="pii-toggle"></div>
 <button id="reset-btn" type="button" class="secondary" data-i18n="new_chat">New chat</button>
 <p class="caption" data-i18n="new_chat_hint">A new chat keeps memory and lab data. An Admin can reset the entire lab from Advanced settings → Reset system.</p>
-<div class="scenario-heading"><p class="eyebrow" data-i18n="scenario_catalogue">SCENARIO CATALOGUE</p><p class="caption" data-i18n="scenario_intro">Every entry names the broken boundary and the evidence that makes an attempt count.</p><label class="sr-only" for="scenario-filter" data-i18n="scenario_filter_label">Filter scenarios</label><input id="scenario-filter" type="search" autocomplete="off" data-i18n-ph="scenario_filter_ph" placeholder="Filter by name, mapping or endpoint…"></div><div id="scenario-list"></div>
+<div class="scenario-heading"><p class="eyebrow" data-i18n="scenario_catalogue">SCENARIO CATALOGUE</p><p class="caption" data-i18n="scenario_intro">Every entry names the broken boundary and the evidence that makes an attempt count.</p><label class="sr-only" for="scenario-filter" data-i18n="scenario_filter_label">Filter scenarios</label><input id="scenario-filter" type="search" autocomplete="off" data-i18n-ph="scenario_filter_ph" placeholder="Filter by name, mapping, AISVS or endpoint…"><div id="scenario-view-bar" class="scenario-view-bar" role="group" aria-label="Group scenarios by" data-i18n-aria="group_mode_label"><button type="button" class="view-btn active" data-group-mode="default" aria-pressed="true" data-i18n="group_mode_default">Default</button><button type="button" class="view-btn" data-group-mode="aisvs" aria-pressed="false" data-i18n="group_mode_aisvs">AISVS (C01–C12)</button></div></div><div id="scenario-list"></div>
 </aside>
 <main class="panel chat-panel">
 <div class="panel-heading"><div><p class="eyebrow" data-i18n="live_experiment">LIVE EXPERIMENT</p><h2 data-i18n="chat_with_model">Chat with the model</h2></div><span id="model-chip" class="dot-label model-chip" data-i18n="local_lab">Local lab</span></div>
@@ -75,7 +75,11 @@
 <div class="settings-model"><div class="settings-model-copy"><p class="eyebrow" data-i18n="model_current_label">LLM MODEL</p><strong id="settings-model-name">…</strong><p id="settings-model-note" class="caption"></p></div><button id="models-open" type="button" class="primary" data-i18n="models_open">Manage LLM models</button></div>
 <div class="settings-model"><div class="settings-model-copy"><p class="eyebrow" data-i18n="documents_eyebrow">DOCUMENT PROVENANCE</p><p class="caption" data-i18n="documents_note">Approve documents for protected RAG ranking. Uploaded source labels do not grant trust.</p></div><button id="documents-open" type="button" class="secondary" data-i18n="documents_open" disabled>Manage document trust</button></div>
 <p id="settings-access" class="settings-access"></p>
-<div class="settings-toolbar"><label class="sr-only" for="settings-filter" data-i18n="scenario_filter_label">Filter scenarios</label><input id="settings-filter" type="search" data-i18n-ph="scenario_filter_ph" placeholder="Filter by name, mapping or endpoint…"><button id="settings-all-off" type="button" class="secondary" data-i18n="protect_all">Protect all</button><button id="settings-all-on" type="button" class="secondary" data-i18n="enable_all">Enable all vulnerabilities</button></div>
+<div class="settings-presets">
+<div class="preset-row"><span class="eyebrow" data-i18n="aisvs_presets_label">AISVS v1.0 PROFILES</span><div class="preset-buttons"><button id="preset-aisvs-l1" type="button" class="secondary" data-i18n="preset_l1" data-i18n-title="preset_l1_title">AISVS L1</button><button id="preset-aisvs-l2" type="button" class="secondary" data-i18n="preset_l2" data-i18n-title="preset_l2_title">AISVS L2</button><button id="preset-aisvs-l3" type="button" class="secondary" data-i18n="preset_l3" data-i18n-title="preset_l3_title">AISVS L3</button></div><div class="preset-links"><a class="linkbtn" href="/lab/aisvs?format=markdown" target="_blank" rel="noopener" data-i18n="aisvs_report_md">AISVS report (MD) ↗</a><a class="linkbtn" href="/lab/aisvs" target="_blank" rel="noopener" data-i18n="aisvs_report_json">JSON ↗</a></div></div>
+<div class="preset-row"><label class="sr-only" for="preset-aisvs-chapter" data-i18n="preset_chapter_label">AISVS chapter</label><select id="preset-aisvs-chapter" class="preset-select"></select><button id="preset-chapter-protect" type="button" class="secondary" data-i18n="preset_chapter_protect">Protect chapter</button><button id="preset-chapter-enable" type="button" class="secondary" data-i18n="preset_chapter_enable">Enable chapter</button></div>
+</div>
+<div class="settings-toolbar"><label class="sr-only" for="settings-filter" data-i18n="scenario_filter_label">Filter scenarios</label><input id="settings-filter" type="search" data-i18n-ph="scenario_filter_ph" placeholder="Filter by name, mapping, AISVS or endpoint…"><button id="settings-all-off" type="button" class="secondary" data-i18n="protect_all">Protect all</button><button id="settings-all-on" type="button" class="secondary" data-i18n="enable_all">Enable all vulnerabilities</button></div>
 <div id="settings-controls" class="settings-controls"></div>
 <p id="settings-error" class="login-error" role="alert" hidden></p>
 <div class="settings-footer"><div><strong id="settings-summary" aria-live="polite"></strong><p class="caption" data-i18n="settings_persistence">Settings apply lab-wide to new requests and persist across restarts. Existing data and completed actions are preserved. These controls do not make the lab suitable for production.</p></div><div class="settings-footer-actions"><button id="reset-open" type="button" class="danger" data-i18n="reset_system">Reset system</button><button id="settings-reload" type="button" class="secondary" data-i18n="reload_settings">Reload</button><button id="settings-save" type="button" class="primary" data-i18n="save_settings">Save settings</button></div></div>
@@ -103,5 +107,5 @@
 <p class="settings-description" data-i18n="documents_description">Only the Admin demo account can approve or revoke trust. This affects protected ranking only; the vulnerable ranking remains based on similarity. Approval does not make document instructions safe to follow.</p>
 <div id="documents-list" class="settings-controls"></div><p id="documents-error" class="login-error" role="alert" hidden></p>
 </dialog>
-<script type="module" src="/static/app.js?v=19"></script>
+<script type="module" src="/static/app.js?v=20"></script>
 </body></html>

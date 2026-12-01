@@ -6,6 +6,7 @@ VulnLM, güvenlik deneylerini düzenlemek için OWASP risk kategorileri ve CWE k
 
 - [OWASP GenAI LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/): LLM risk kategorileri.
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/): ajan belleği, araç kullanımı ve onay sınırları.
+- [OWASP AI Security Verification Standard (AISVS) v1.0](https://github.com/OWASP/AISVS/tree/main/1.0/en): `backend/aisvs_catalog.json` içinde sabitlenmiş test edilebilir doğrulama gereksinimleri (`C01`–`C12`, `L1`–`L3`). Ayrıntılar için [AISVS v1.0 rehberi ve eşleştirmesi](aisvs.tr.md).
 - [MCP araç belirtimi](https://modelcontextprotocol.io/specification/2025-11-25/server/tools): araç tanımları, `tools/list` ve `tools/call` mesajları.
 
 ## Kategori eşleştirmesi

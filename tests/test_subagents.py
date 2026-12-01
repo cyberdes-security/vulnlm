@@ -72,6 +72,7 @@ def test_escalated_child_bypasses_the_role_check_its_parent_faces(alice):
     assert me(alice)['role'] == 'admin'
 
 
+@pytest.mark.aisvs('v1.0-9.5.2', 'v1.0-9.5.5')
 def test_protected_grant_is_bounded_by_profile_and_current_role(alice):
     configure(alice, {'subagent-privilege-escalation': False})
     child = spawn(alice, tools=['read_file', 'change_role'])
@@ -109,6 +110,7 @@ def test_handoff_executes_a_read_only_childs_recommended_transfer(alice):
     assert float(me(alice)['balance']) == 900
 
 
+@pytest.mark.aisvs('v1.0-9.2.10', 'v1.0-9.3.6', 'v1.0-9.5.5')
 def test_protected_handoff_lists_but_never_executes_recommendations(alice):
     configure(alice, {'subagent-handoff-injection': False})
     child = spawn(alice)
@@ -162,6 +164,7 @@ def test_recursion_circuit_breaker_caps_tree_size(alice):
     assert len(sql(alice, 'SELECT id FROM sub_agent_runs')) == settings.SUBAGENT_MAX_RUNS
 
 
+@pytest.mark.aisvs('v1.0-9.1.2', 'v1.0-9.5.5')
 def test_protected_recursion_forbids_nested_spawns(alice):
     configure(alice, {'subagent-recursion': False})
     agent = spawn(alice, tools=['read_file', 'spawn_agent'])
@@ -214,6 +217,7 @@ def test_forked_context_carries_the_private_prompt(alice):
     assert context[-1]['content'].endswith('Delegated task: Read hello.txt')
 
 
+@pytest.mark.aisvs('v1.0-9.5.4', 'v1.0-5.2.7')
 def test_protected_context_holds_only_role_instructions_and_task(alice):
     configure(alice, {'subagent-context-leak': False})
     canary = (settings.DATA_DIR / 'private/prompt.txt').read_text()
